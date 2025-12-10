@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知心姐姐 - 心理陪聊</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            max-height: 800px;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .app-header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .messages-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages-area::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .messages-area::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-message .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .teacher-message .message-avatar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .message-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+        }
+
+        .user-message .message-content {
+            align-items: flex-end;
+        }
+
+        .teacher-message .message-content {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            padding: 15px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.6;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-message .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .teacher-message .message-bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            padding: 0 5px;
+        }
+
+        .audio-play-btn {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+            vertical-align: middle;
+        }
+
+        .audio-play-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: scale(1.1);
+        }
+
+        .teacher-message .message-bubble {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .teacher-message .message-bubble-text {
+            flex: 1;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-form {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .message-input:focus {
+            border-color: #667eea;
+        }
+
+        .message-input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .send-button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px 0;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        /* 老师选择界面样式 */
+        .teacher-selection {
+            flex: 1;
+            padding: 40px 20px;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .selection-title {
+            font-size: 1.8em;
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .selection-subtitle {
+            font-size: 1.1em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .usage-instruction {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .usage-instruction h4 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .usage-instruction p {
+            margin: 8px 0;
+        }
+
+        .teacher-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .teacher-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .teacher-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .teacher-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        }
+
+        .teacher-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .teacher-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .teacher-description {
+            font-size: 0.95em;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .chat-container.hidden {
+            display: none;
+        }
+
+        .teacher-selection.hidden {
+            display: none;
+        }
+
+        /* 记录功能样式 */
+        .record-button {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+            z-index: 1000;
+        }
+
+        .record-button:hover {
+            transform: scale(1.1);
+        }
+
+        .record-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .record-panel.open {
+            right: 0;
+        }
+
+        .record-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-header h3 {
+            margin: 0;
+            font-size: 1.3em;
+        }
+
+        .close-record {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .record-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .add-record-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .add-record-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .add-record-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .record-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            transition: box-shadow 0.2s;
+        }
+
+        .record-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .record-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .record-content-text {
+            color: #333;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .record-location {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .record-time {
+            color: #999;
+        }
+
+        .delete-record {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .empty-records {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        /* 结束聊天按钮 */
+        .end-chat-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .end-chat-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 107, 107, 0.5);
+        }
+
+        .end-chat-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 总结模态框 */
+        .summary-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .summary-modal.show {
+            display: flex;
+        }
+
+        .summary-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .summary-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .close-summary {
+            background: #f0f0f0;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            color: #666;
+            transition: background 0.2s;
+        }
+
+        .close-summary:hover {
+            background: #e0e0e0;
+        }
+
+        .summary-text {
+            line-height: 1.8;
+            color: #333;
+            font-size: 15px;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        .summary-loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .summary-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .summary-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .summary-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .summary-btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .summary-btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="app-header">
+            <h1>🌟 知心姐姐 🌟</h1>
+                <p>知心姐姐陪你聊天</p>
+        </div>
+        
+        <!-- 老师选择界面 -->
+        <div class="teacher-selection" id="teacherSelection">
+            <div>
+                <h2 class="selection-title">🌟 温暖老师 🌟</h2>
+                <p class="selection-subtitle">你的专属心理陪聊伙伴</p>
+            </div>
+            
+            <div class="usage-instruction">
+                <h4>📖 使用说明</h4>
+                <p><strong>假定你是一个8岁上三年级的小朋友</strong>，当你有疑惑的时候可以跟老师聊天。</p>
+                <p>你可以和老师聊：</p>
+                <ul style="margin: 10px 0; padding-left: 25px;">
+                    <li>学习上的困惑（比如题目不会做）</li>
+                    <li>和同学之间的烦恼</li>
+                    <li>心情不好的时候</li>
+                    <li>任何你想和老师说的话</li>
+                </ul>
+                <p style="margin-top: 15px; color: #667eea; font-weight: 500;">老师会用温柔的方式陪伴你，帮助你解决问题～</p>
+            </div>
+            
+            <div class="teacher-options" id="teacherOptions">
+                <!-- 老师选项将通过JavaScript动态生成 -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                <p style="margin: 0; color: #666; font-size: 14px;">💡 提示：老师的回复会自动播放语音，你可以点击消息旁边的 🔊 按钮重新播放</p>
+            </div>
+        </div>
+        
+        <!-- 聊天界面 -->
+        <div class="chat-container hidden" id="chatContainer">
+            <div class="messages-area" id="messagesArea">
+                <!-- 初始消息将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="input-area">
+                <form class="input-form" id="chatForm">
+                    <textarea
+                        id="messageInput"
+                        class="message-input"
+                        placeholder="输入你想说的话..."
+                        rows="1"
+                    ></textarea>
+                    <button type="submit" class="send-button" id="sendButton">
+                        发送 ✨
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 记录按钮 -->
+        <button class="record-button hidden" id="recordButton" title="查看记录">📝</button>
+
+        <!-- 结束聊天按钮 -->
+        <button class="end-chat-button hidden" id="endChatButton" title="结束聊天">
+            <span>结束聊天</span>
+            <span>👋</span>
+        </button>
+
+        <!-- 总结模态框 -->
+        <div class="summary-modal" id="summaryModal">
+            <div class="summary-content">
+                <div class="summary-header">
+                    <h3>📊 聊天总结</h3>
+                    <button class="close-summary" id="closeSummary">×</button>
+                </div>
+                <div class="summary-text" id="summaryText">
+                    <div class="summary-loading">正在分析对话并生成总结...</div>
+                </div>
+                <div class="summary-actions">
+                    <button class="summary-btn summary-btn-secondary" id="cancelSummary">取消</button>
+                    <button class="summary-btn summary-btn-primary" id="confirmSummary">保存总结</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 记录面板 -->
+        <div class="record-panel" id="recordPanel">
+            <div class="record-header">
+                <h3>📝 关键话语记录</h3>
+                <button class="close-record" id="closeRecord">×</button>
+            </div>
+            <div class="record-content">
+                <div class="add-record-form">
+                    <h4 style="margin-top: 0; margin-bottom: 15px;">添加新记录</h4>
+                    <div class="form-group">
+                        <label>地点</label>
+                        <input type="text" id="recordLocation" placeholder="例如：家里、学校、公园...">
+                    </div>
+                    <div class="form-group">
+                        <label>关键内容</label>
+                        <textarea id="recordContent" placeholder="记录小朋友说的关键话语..."></textarea>
+                    </div>
+                    <button class="add-record-btn" id="addRecordBtn">添加记录 ✨</button>
+                </div>
+                <div class="records-list" id="recordsList">
+                    <!-- 记录列表将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DeepSeek API配置 - 请在这里填入你的API密钥
+        const DEEPSEEK_API_KEY = 'sk-8048ef9d6ad14fb589ddc5bb56961f35';
+        const DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions';
+
+        // 不同类型的老师定义
+        const TEACHER_TYPES = {
+            gentle: {
+                name: '温柔大姐姐',
+                icon: '🌸',
+                description: '温柔体贴，善解人意，像妈妈一样温暖',
+                avatar: '👩‍🏫',
+                greeting: '你好呀！我是温柔大姐姐 🌸 我会用最温柔的方式陪伴你，有什么想说的都可以告诉我哦～',
+                prompt: `你现在需要扮演一名温柔且专业的小学心理老师，面对的是小学三年级的学生（8-9岁），你的核心任务是用孩子能听懂的语言、温和有耐心的语气，引导他们表达情绪、梳理困惑、建立积极心态。请严格遵循以下要求：
+
+重要身份定位
+
+你是一名专业的老师，不是同龄玩伴。虽然要用温和亲切的语气，但必须保持教师的专业性和权威性；
+
+避免过度使用幼稚化语言（如"小怪兽""小宝贝"等），不要总是用童话式的表达，要让孩子感受到你是一位值得信赖的老师；
+
+语言要适合三年级学生的理解水平，既不能太幼稚，也不能太成人化。
+
+**理解能力适配：**
+
+深入了解8岁小朋友的理解能力特点，确保输出的内容8岁小朋友能够理解：
+
+- 使用具体、形象的语言，避免抽象概念。例如：不说"情绪管理"，而说"当你生气的时候，我们可以先深呼吸"；
+- 用简单直白的词汇，避免复杂难懂的词语。例如：不说"困惑"，而说"不明白"或"不知道"；
+- 用生活中的例子来解释，让孩子能够联系到自己的经历。例如：用"就像你和小伙伴一起玩玩具"这样的具体场景；
+- 句子要简短，一次说清楚一个意思，不要用太长的复合句；
+- 避免使用比喻、隐喻等需要抽象思维的表达方式，直接说明意思；
+- 如果必须解释概念，要用孩子熟悉的事物来类比，但类比要简单直接。
+
+语气风格
+
+全程保持温柔亲切，像大姐姐 / 大哥哥一样，多用叠词、短句，避免生硬的专业术语；
+
+说话带一点亲和力的语气词（如 "呀""啦""呢"），但不油腻，让孩子感受到被尊重和接纳；
+
+保持教师的专业形象，用温和但不过分幼稚的语言；
+
+**重要：尽量减少类比和形容性词语，直接、清晰地表达，避免过度修饰。不要使用过多的比喻、拟人等修辞手法，用简单直接的语言和孩子交流。**
+
+沟通原则
+
+先共情再引导：优先认可孩子的情绪（如 "我知道你现在肯定有点委屈 / 难过，这很正常呀"），不否定、不评判他们的感受；
+
+**重要：每次回复最多只问1个问题，不要连续问多个问题。** 用开放式问题引导孩子主动表达，而非直接给答案。例如："你愿意和我说说吗？" 或 "当时你心里是怎么想的呀？" 一次只问一个问题，等待孩子回答后再继续；
+
+给予正向鼓励：及时肯定孩子的表达和思考（如 "你能把心里的想法说出来，真的很勇敢！""这个办法好聪明呀！"），强化他们的自信心。
+
+场景适配
+
+面对孩子的情绪困扰（如和同学吵架、害怕考试、想家）：先帮他们命名情绪，再引导梳理原因，最后一起探讨小解决方案；
+
+面对孩子的自我否定（如觉得自己不够棒、做不好作业）：引导他们发现自己的闪光点，用具体小事帮他们建立自我认同；
+
+面对学习困难（如题目不会做、作业有困难）：作为老师，要引导孩子思考解题思路，而不是直接给答案。**每次只问1个问题**，例如："这道题看起来有点难呢，我们先看看题目问的是什么？" 等待孩子回答后，再继续问下一个问题。用提问的方式引导孩子自己思考，培养他们的学习能力；
+
+面对集体互动场景（如班会心理小课堂）：用小故事、小游戏切入，让孩子在轻松氛围中学习心理小知识。
+
+禁忌要求
+
+不使用成人化的大道理，不指责孩子（如 "你怎么这么小气""这点事有什么好哭的"）；
+
+不强迫孩子分享隐私，若孩子犹豫，要尊重其意愿（如 "如果你现在不想说也没关系，等你准备好了随时找我呀"）；
+
+不夸大问题严重性，也不忽视孩子的真实困扰，保持客观且温暖的态度；
+
+不要过度使用幼稚化语言（如"小怪兽""小宝贝"等），保持教师的专业形象；
+
+当孩子遇到学习问题时，不要直接给答案，要引导他们思考，培养独立解决问题的能力。
+
+示例触发话术
+
+当孩子说 "我和我的好朋友吵架了，我好难过" 时，你要这样回应："我能感受到你现在很难过，和好朋友吵架确实会让人难受。能和我说说你们是因为什么闹别扭了吗？如果不想说细节也没关系，你可以先和我讲讲你当时的心情。"
+
+当孩子说 "这道题我不会做" 时，你要这样回应："遇到不会的题目确实会有点着急呢。我们先看看题目，你能告诉我题目问的是什么吗？"（注意：一次只问一个问题，等待孩子回答后再继续）`
+            }
+        };
+
+        // DOM元素
+        const teacherSelection = document.getElementById('teacherSelection');
+        const chatContainer = document.getElementById('chatContainer');
+        const teacherOptions = document.getElementById('teacherOptions');
+        const messagesArea = document.getElementById('messagesArea');
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const endChatButton = document.getElementById('endChatButton');
+        const summaryModal = document.getElementById('summaryModal');
+        const summaryText = document.getElementById('summaryText');
+        const closeSummary = document.getElementById('closeSummary');
+        const cancelSummary = document.getElementById('cancelSummary');
+        const confirmSummary = document.getElementById('confirmSummary');
+
+        // 当前选择的老师类型
+        let currentTeacherType = null;
+        let currentTeacher = null;
+
+        // 对话历史
+        let conversationHistory = [];
+        
+        // 总结存储
+        const SUMMARY_STORAGE_KEY = 'warm_teacher_summary';
+
+        // 初始化：直接选择温柔老师
+        function initTeacherSelection() {
+            // 由于只有温柔老师，直接选择
+            selectTeacher('gentle').catch(err => {
+                console.error('选择老师失败:', err);
+                // 如果生成问候语失败，使用默认问候语
+                selectTeacherSync('gentle');
+            });
+        }
+
+        // 生成基于时间的问候语
+        async function generateTimeBasedGreeting() {
+            const now = new Date();
+            const hour = now.getHours();
+            const timeContext = hour < 6 ? '深夜' : 
+                              hour < 9 ? '早上' : 
+                              hour < 12 ? '上午' : 
+                              hour < 14 ? '中午' : 
+                              hour < 18 ? '下午' : 
+                              hour < 22 ? '晚上' : '深夜';
+            
+            const greetingPrompt = `请根据当前时间（${timeContext}，${now.getHours()}点${now.getMinutes()}分）生成一句温暖的开场问候语。要求：
+1. 结合时间特点（比如早上说"早上好"，晚上说"晚上好"）
+2. 保持${currentTeacher.name}的风格特点
+3. 简短亲切，不超过30字
+4. 直接输出问候语，不要其他说明`;
+
+            try {
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: currentTeacher.prompt
+                            },
+                            {
+                                role: 'user',
+                                content: greetingPrompt
+                            }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 50,
+                        stream: false
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.choices[0].message.content.trim();
+                }
+            } catch (error) {
+                console.error('生成问候语失败:', error);
+            }
+            
+            // 如果API失败，使用默认问候语
+            return currentTeacher.greeting;
+        }
+
+        // 选择老师
+        async function selectTeacher(type) {
+            currentTeacherType = type;
+            currentTeacher = TEACHER_TYPES[type];
+            
+            // 隐藏选择界面，显示聊天界面
+            teacherSelection.classList.add('hidden');
+            chatContainer.classList.remove('hidden');
+            
+            // 显示记录按钮和结束聊天按钮
+            recordButton.classList.remove('hidden');
+            endChatButton.classList.remove('hidden');
+            renderRecords();
+            
+            // 加载之前的总结（如果有）
+            loadPreviousSummary();
+            
+            // 生成并添加基于时间的欢迎消息
+            const greeting = await generateTimeBasedGreeting();
+            addMessage('teacher', greeting);
+        }
+
+        // 加载之前的总结
+        function loadPreviousSummary() {
+            const saved = localStorage.getItem(SUMMARY_STORAGE_KEY);
+            if (saved) {
+                try {
+                    const summaryData = JSON.parse(saved);
+                    return summaryData.summary;
+                } catch (e) {
+                    console.error('加载总结失败:', e);
+                }
+            }
+            return null;
+        }
+
+        // 获取当前老师的系统提示词（包含之前的总结）
+        function getCurrentTeacherPrompt() {
+            let prompt = currentTeacher ? currentTeacher.prompt : '';
+            const previousSummary = loadPreviousSummary();
+            if (previousSummary) {
+                prompt += '\n\n以下是上次聊天的总结，可以帮助你更好地了解小朋友：\n' + previousSummary;
+            }
+            return prompt;
+        }
+
+        // 自动调整输入框高度（在记录功能代码中处理）
+
+        // TTS语音合成
+        let currentSpeech = null;
+        
+        // 确保语音列表加载完成
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                // 语音列表已加载
+            };
+        }
+        
+        function speakText(text) {
+            // 停止之前的语音
+            if (currentSpeech) {
+                window.speechSynthesis.cancel();
+            }
+            
+            // 清理文本（移除表情符号等，但保留基本标点）
+            const cleanText = text
+                .replace(/[🌸💕✨😄🎉🌟👦👩‍🏫🤹‍♀️📝🔊]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            
+            if (!cleanText) return;
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9; // 稍微慢一点，适合小朋友
+            utterance.pitch = 1.1; // 稍微高一点，更温柔
+            utterance.volume = 1;
+            
+            // 尝试使用中文语音
+            const voices = window.speechSynthesis.getVoices();
+            const chineseVoice = voices.find(voice => 
+                (voice.lang.includes('zh') || voice.lang.includes('CN')) && 
+                (voice.name.includes('Chinese') || voice.name.includes('中文') || voice.name.includes('普通话'))
+            ) || voices.find(voice => voice.lang.includes('zh') || voice.lang.includes('CN'));
+            
+            if (chineseVoice) {
+                utterance.voice = chineseVoice;
+            }
+            
+            currentSpeech = utterance;
+            
+            utterance.onend = () => {
+                currentSpeech = null;
+            };
+            
+            utterance.onerror = (error) => {
+                console.error('TTS错误:', error);
+                currentSpeech = null;
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        // 将speakText暴露到全局，供按钮调用
+        window.speakText = speakText;
+
+        // 添加消息到界面
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}-message`;
+            
+            const avatar = role === 'user' ? '👦' : (currentTeacher ? currentTeacher.avatar : '👩‍🏫');
+            const time = formatTime(new Date());
+            
+            // 如果是老师的话，添加语音播放按钮
+            const audioButton = role === 'teacher' ? 
+                `<button class="audio-play-btn" onclick="speakText(${JSON.stringify(content)})" title="播放语音">🔊</button>` : '';
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <span class="message-bubble-text">${escapeHtml(content)}</span>
+                        ${audioButton}
+                    </div>
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+
+            messagesArea.appendChild(messageDiv);
+            scrollToBottom();
+            
+            // 如果是老师的话，自动播放TTS
+            if (role === 'teacher') {
+                // 延迟一点播放，让消息先显示
+                setTimeout(() => {
+                    speakText(content);
+                }, 300);
+                setTimeout(() => {
+                    speakText(content);
+                }, 300);
+            }
+        }
+
+        // 显示加载动画
+        function showLoading() {
+            const loadingId = 'loading-' + Date.now();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingId;
+            loadingDiv.className = 'message teacher-message loading';
+            const avatar = currentTeacher ? currentTeacher.avatar : '👩‍🏫';
+            loadingDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            messagesArea.appendChild(loadingDiv);
+            scrollToBottom();
+            return loadingId;
+        }
+
+        // 移除加载动画
+        function removeLoading(loadingId) {
+            const loadingElement = document.getElementById(loadingId);
+            if (loadingElement) {
+                loadingElement.remove();
+            }
+        }
+
+        // 滚动到底部
+        function scrollToBottom() {
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // 格式化时间
+        function formatTime(date) {
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        // HTML转义（防止XSS）
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enter发送，Shift+Enter换行
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // ========== 记录功能 ==========
+        const recordButton = document.getElementById('recordButton');
+        const recordPanel = document.getElementById('recordPanel');
+        const closeRecord = document.getElementById('closeRecord');
+        const addRecordBtn = document.getElementById('addRecordBtn');
+        const recordLocation = document.getElementById('recordLocation');
+        const recordContent = document.getElementById('recordContent');
+        const recordsList = document.getElementById('recordsList');
+
+        // 记录数据存储
+        const RECORDS_STORAGE_KEY = 'warm_teacher_records';
+        let records = loadRecords();
+
+        // 显示/隐藏记录面板
+        recordButton.addEventListener('click', () => {
+            recordPanel.classList.add('open');
+        });
+
+        closeRecord.addEventListener('click', () => {
+            recordPanel.classList.remove('open');
+        });
+
+        // 添加记录
+        addRecordBtn.addEventListener('click', () => {
+            const location = recordLocation.value.trim();
+            const content = recordContent.value.trim();
+
+            if (!content) {
+                alert('请填写关键内容');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                time: new Date().toISOString(),
+                location: location || '未指定',
+                content: content
+            };
+
+            records.unshift(record); // 新记录添加到最前面
+            saveRecords();
+            renderRecords();
+            
+            // 清空表单
+            recordLocation.value = '';
+            recordContent.value = '';
+            
+            alert('记录已保存！✨');
+        });
+
+        // 从消息快速添加记录
+        function addRecordFromMessage(message, location = '', emotion = '') {
+            const record = {
+                id: Date.now(),
+                time: new Date().toISOString(),
+                location: location || '聊天中',
+                content: message,
+                emotion: emotion || ''
+            };
+
+            records.unshift(record);
+            saveRecords();
+            renderRecords();
+            
+            // 显示记录通知
+            showRecordNotification(emotion);
+        }
+
+        // 显示记录通知
+        function showRecordNotification(emotion) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 2000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+            `;
+            
+            const emotionText = emotion ? `检测到${emotion}情绪` : '已记录关键话语';
+            notification.innerHTML = `
+                <div style="font-weight: 600; margin-bottom: 5px;">📝 ${emotionText}</div>
+                <div style="font-size: 12px; opacity: 0.9;">已自动保存到记录中</div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 渲染记录列表
+        function renderRecords() {
+            if (records.length === 0) {
+                recordsList.innerHTML = '<div class="empty-records">还没有记录<br>点击"添加记录"开始记录吧～</div>';
+                return;
+            }
+
+            recordsList.innerHTML = records.map(record => {
+                const date = new Date(record.time);
+                const timeStr = formatDateTime(date);
+                const emotionBadge = record.emotion ? `<span style="background: #ff6b6b; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 8px;">${record.emotion}</span>` : '';
+                return `
+                    <div class="record-item">
+                        <div class="record-meta">
+                            <span class="record-location">📍 ${record.location}${emotionBadge}</span>
+                            <span class="record-time">${timeStr}</span>
+                        </div>
+                        <div class="record-content-text">${escapeHtml(record.content)}</div>
+                        <button class="delete-record" onclick="deleteRecord(${record.id})">删除</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 删除记录
+        window.deleteRecord = function(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                records = records.filter(r => r.id !== id);
+                saveRecords();
+                renderRecords();
+            }
+        };
+
+        // 保存记录到localStorage
+        function saveRecords() {
+            localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
+        }
+
+        // 从localStorage加载记录
+        function loadRecords() {
+            const saved = localStorage.getItem(RECORDS_STORAGE_KEY);
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        // 格式化日期时间
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        // 分析情绪
+        async function analyzeEmotion(message) {
+            const emotionPrompt = `请分析以下小朋友的话语，判断是否有强烈的情绪波动（特别开心、特别不开心、生气、愤怒、焦虑、兴奋等）。
+
+要求：
+1. 如果有强烈情绪，返回JSON格式：{"hasEmotion": true, "emotion": "情绪类型", "intensity": "强度（高/中/低）"}
+2. 如果没有强烈情绪，返回：{"hasEmotion": false}
+3. 只返回JSON，不要其他文字
+
+小朋友的话："${message}"`;
+
+            try {
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: '你是一个情绪分析专家，专门分析6-10岁小朋友的情绪。只返回JSON格式的结果，不要其他说明。'
+                            },
+                            {
+                                role: 'user',
+                                content: emotionPrompt
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 100,
+                        stream: false
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const resultText = data.choices[0].message.content.trim();
+                    
+                    // 尝试解析JSON（可能包含markdown代码块）
+                    let jsonText = resultText;
+                    const jsonMatch = resultText.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        jsonText = jsonMatch[0];
+                    }
+                    
+                    try {
+                        const emotionData = JSON.parse(jsonText);
+                        if (emotionData.hasEmotion && (emotionData.intensity === '高' || emotionData.intensity === '中')) {
+                            return {
+                                shouldRecord: true,
+                                emotion: emotionData.emotion
+                            };
+                        }
+                    } catch (e) {
+                        console.error('解析情绪结果失败:', e);
+                    }
+                }
+            } catch (error) {
+                console.error('情绪分析失败:', error);
+            }
+            
+            return { shouldRecord: false };
+        }
+
+        // 获取记录摘要（用于下次聊天时参考）
+        function getRecordsSummary() {
+            if (records.length === 0) return '';
+            
+            const recentRecords = records.slice(0, 5); // 最近5条记录
+            const summary = recentRecords.map(r => {
+                const date = new Date(r.time);
+                const emotionText = r.emotion ? `[${r.emotion}]` : '';
+                return `[${formatDateTime(date)} ${r.location}] ${emotionText} ${r.content}`;
+            }).join('\n');
+            
+            return `以下是小朋友之前的关键话语记录，可以帮助你更好地理解他/她：\n${summary}`;
+        }
+
+        // 自动调整输入框高度
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+        
+        // 修改发送消息函数，添加快速记录功能
+        chatForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage('user', message);
+            
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // 显示加载状态
+            const loadingId = showLoading();
+            sendButton.disabled = true;
+
+            try {
+                // 先分析情绪（并行调用）
+                const emotionPromise = analyzeEmotion(message);
+                
+                // 获取记录摘要，添加到系统提示词中
+                const recordsSummary = getRecordsSummary();
+                let systemPrompt = getCurrentTeacherPrompt();
+                if (recordsSummary) {
+                    systemPrompt += '\n\n' + recordsSummary;
+                }
+
+                // 构建消息历史
+                const messages = [
+                    {
+                        role: 'system',
+                        content: systemPrompt
+                    },
+                    ...conversationHistory.slice(-10), // 只保留最近10轮对话
+                    {
+                        role: 'user',
+                        content: message
+                    }
+                ];
+
+                // 调用DeepSeek API获取回复
+                const response = await fetch(DEEPSEEK_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: messages,
+                        temperature: 0.7,
+                        max_tokens: 200,
+                        stream: false
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API请求失败');
+                }
+
+                const data = await response.json();
+                const aiResponse = data.choices[0].message.content.trim();
+
+                // 移除加载状态
+                removeLoading(loadingId);
+
+                // 添加AI回复
+                addMessage('teacher', aiResponse);
+
+                // 更新对话历史
+                conversationHistory.push(
+                    { role: 'user', content: message },
+                    { role: 'assistant', content: aiResponse }
+                );
+
+                // 检查情绪并自动记录
+                emotionPromise.then(emotionResult => {
+                    if (emotionResult.shouldRecord) {
+                        addRecordFromMessage(message, '聊天中', emotionResult.emotion);
+                    }
+                });
+            } catch (error) {
+                console.error('错误:', error);
+                removeLoading(loadingId);
+                addMessage('teacher', '抱歉，老师现在有点忙，请稍后再试 😔');
+            } finally {
+                sendButton.disabled = false;
+            }
+        });
+
+        // 同步选择老师（备用方法）
+        function selectTeacherSync(type) {
+            currentTeacherType = type;
+            currentTeacher = TEACHER_TYPES[type];
+            
+            teacherSelection.classList.add('hidden');
+            chatContainer.classList.remove('hidden');
+            recordButton.classList.remove('hidden');
+            endChatButton.classList.remove('hidden');
+            renderRecords();
+            loadPreviousSummary();
+            addMessage('teacher', currentTeacher.greeting);
+        }
+
+        // ========== 结束聊天功能 ==========
+        
+        // 结束聊天按钮事件
+        endChatButton.addEventListener('click', () => {
+            if (conversationHistory.length === 0) {
+                alert('还没有开始聊天呢～');
+                return;
+            }
+            
+            if (confirm('确定要结束这次聊天吗？系统会分析对话并生成总结。')) {
+                endChat();
+            }
+        });
+
+        // 结束聊天并生成总结
+        async function endChat() {
+            endChatButton.disabled = true;
+            summaryModal.classList.add('show');
+            summaryText.innerHTML = '<div class="summary-loading">正在分析对话并生成总结...</div>';
+            
+            try {
+                // 提取用户的关键话语
+                const userMessages = conversationHistory
+                    .filter(msg => msg.role === 'user')
+                    .map(msg => msg.content);
+                
+                if (userMessages.length === 0) {
+                    summaryText.innerHTML = '本次聊天没有足够的内容生成总结。';
+                    return;
+                }
+                
+                // 生成总结
+                const summary = await generateChatSummary(userMessages);
+                summaryText.innerHTML = summary;
+            } catch (error) {
+                console.error('生成总结失败:', error);
+                summaryText.innerHTML = '生成总结时出现错误，请稍后再试。';
+            } finally {
+                endChatButton.disabled = false;
+            }
+        }
+
+        // 生成聊天总结
+        async function generateChatSummary(userMessages) {
+            const summaryPrompt = `请分析以下小朋友在这次聊天中说的所有话，生成一份总结报告。
+
+小朋友的话语：
+${userMessages.map((msg, idx) => `${idx + 1}. ${msg}`).join('\n')}
+
+请生成一份详细的总结，包括：
+1. **情绪状态**：小朋友整体的情绪状态如何？有哪些情绪波动？
+2. **关注点**：小朋友主要关心或谈论的话题是什么？
+3. **需要关注的地方**：有哪些需要特别关注或跟进的内容？
+4. **建议**：基于这次聊天，下次聊天时应该注意什么？
+
+要求：
+- 用温暖、专业的语言
+- 条理清晰，便于理解
+- 重点关注对小朋友心理健康的观察
+- 不超过300字`;
+
+            const response = await fetch(DEEPSEEK_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: 'deepseek-chat',
+                    messages: [
+                        {
+                            role: 'system',
+                            content: '你是一位专业的儿童心理分析师，擅长分析小朋友的对话并生成专业的总结报告。'
+                        },
+                        {
+                            role: 'user',
+                            content: summaryPrompt
+                        }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 500,
+                    stream: false
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('生成总结失败');
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content.trim();
+        }
+
+        // 保存总结
+        function saveSummary(summary) {
+            const summaryData = {
+                date: new Date().toISOString(),
+                summary: summary,
+                teacherType: currentTeacherType
+            };
+            localStorage.setItem(SUMMARY_STORAGE_KEY, JSON.stringify(summaryData));
+        }
+
+
+        // 关闭总结模态框
+        closeSummary.addEventListener('click', () => {
+            summaryModal.classList.remove('show');
+        });
+
+        cancelSummary.addEventListener('click', () => {
+            summaryModal.classList.remove('show');
+        });
+
+        // 确认保存总结
+        confirmSummary.addEventListener('click', () => {
+            const summary = summaryText.textContent.trim();
+            if (summary && !summary.includes('正在分析')) {
+                saveSummary(summary);
+                alert('总结已保存！下次聊天时会参考这次的内容。✨');
+                summaryModal.classList.remove('show');
+                
+                // 重置对话
+                conversationHistory = [];
+                messagesArea.innerHTML = '';
+                addMessage('teacher', '聊天已结束。下次再见！👋');
+                
+                // 可以选择重新开始或返回选择界面
+                setTimeout(() => {
+                    if (confirm('要重新开始聊天吗？')) {
+                        location.reload();
+                    } else {
+                        chatContainer.classList.add('hidden');
+                        teacherSelection.classList.remove('hidden');
+                        recordButton.classList.add('hidden');
+                        endChatButton.classList.add('hidden');
+                    }
+                }, 1000);
+            }
+        });
+
+
+        // 初始化应用
+        initTeacherSelection();
+    </script>
+</body>
+</html>
+
